@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#E9EEF4">
+<meta name="color-scheme" content="light">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="my.ai.language">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<title>my.ai.language · prova</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <span class="tag">Prova</span>
+  <span>Dati finti · niente viene inviato</span>
+  <span class="hint" id="installHint">Safari → Condividi → Aggiungi alla schermata Home</span>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="34" height="34">
+    <div>
+      <b>my.ai.language</b>
+      <small>Microfono e audio</small>
+    </div>
+  </div>
+  <div class="clock" id="clock" aria-label="Ora">--:--</div>
+</header>
+
+<nav class="steps" id="steps" aria-label="Passi della prova"></nav>
+
+<main>
+
+  <!-- 1 · Installazione -->
+  <section class="panel" data-step="1" hidden>
+    <h2>Installazione</h2>
+    <div class="chips" id="chips"></div>
+    <div class="row">
+      <button class="btn secondary" id="btnRecheck" type="button">Ricontrolla</button>
+    </div>
+  </section>
+
+  <!-- 2 · Audio -->
+  <section class="panel" data-step="2" hidden>
+    <h2>Audio</h2>
+    <div class="grid2">
+      <button class="btn primary" id="btnToneWA" type="button">Tono · WebAudio</button>
+      <button class="btn primary" id="btnToneFile" type="button">Tono · file</button>
+      <button class="btn secondary" id="btnVoiceES" type="button">Voce ES</button>
+      <button class="btn secondary" id="btnVoiceEN" type="button">Voce EN</button>
+    </div>
+    <div class="row">
+      <label class="btn secondary file" for="fileAudio">Apri un audio</label>
+      <input type="file" id="fileAudio" accept="audio/*" hidden>
+    </div>
+    <div class="status" id="audioStatus" aria-live="polite"></div>
+  </section>
+
+  <!-- 3 · Microfono -->
+  <section class="panel" data-step="3" hidden>
+    <h2>Microfono</h2>
+    <div class="rec">
+      <button class="recbtn" id="recBtn" type="button" aria-label="Registra">
+        <svg viewBox="0 0 24 24" width="40" height="40" aria-hidden="true"><path fill="currentColor" d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm6-4a1 1 0 1 1 2 0 8 8 0 0 1-7 7.93V21h3a1 1 0 1 1 0 2H8a1 1 0 1 1 0-2h3v-2.07A8 8 0 0 1 4 11a1 1 0 1 1 2 0 6 6 0 0 0 12 0z"/></svg>
+      </button>
+      <div class="time" id="recTime">00:00</div>
+      <div class="meter"><i id="meterBar"></i></div>
+    </div>
+    <div class="result" id="recResult" hidden>
+      <audio id="recAudio" controls playsinline></audio>
+      <div class="status" id="recInfo"></div>
+    </div>
+    <div class="status" id="recStatus" aria-live="polite"></div>
+  </section>
+
+  <!-- 4 · Schermo bloccato -->
+  <section class="panel" data-step="4" hidden>
+    <h2>Schermo bloccato</h2>
+    <div class="seg" id="lockMode" role="radiogroup" aria-label="Modalità">
+      <button type="button" role="radio" aria-checked="true" data-mode="audio">Solo audio</button>
+      <button type="button" role="radio" aria-checked="false" data-mode="mic">Audio + mic</button>
+    </div>
+    <div class="row">
+      <button class="btn primary big" id="btnLock" type="button">Avvia · 90 s</button>
+      <button class="btn secondary" id="btnLockStop" type="button" hidden>Ferma</button>
+    </div>
+    <div class="progress" id="lockProgress" hidden><i id="lockBar"></i></div>
+    <div class="status" id="lockStatus" aria-live="polite"></div>
+    <div class="result" id="lockResult" hidden></div>
+  </section>
+
+  <!-- 5 · Registro -->
+  <section class="panel" data-step="5" hidden>
+    <h2>Registro</h2>
+    <div class="row">
+      <button class="btn primary" id="btnCopy" type="button">Copia</button>
+      <button class="btn secondary" id="btnClear" type="button">Azzera</button>
+    </div>
+    <ol class="log" id="log"></ol>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <span id="ver"></span>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
