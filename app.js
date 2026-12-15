@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  var VERSION = '0.1.0';
+  var VERSION = '0.1.1';
   var LOCK_SECONDS = 90;
   var STEPS = [
     { id: 1, name: 'Installa' },
@@ -308,13 +308,15 @@
     lockMsg('In corso · blocca lo schermo ora');
     log('lock', 'avvio ' + LOCK_SECONDS + ' s, modalità=' + mode + ', home=' + isStandalone());
 
-    var a = new Audio(URL.createObjectURL(makeWav(LOCK_SECONDS, 8000, 5, 0.25)));
-    lock.audio = a;
-    ['play', 'pause', 'ended', 'stalled', 'waiting', 'error'].forEach(function (ev) {
-      a.addEventListener(ev, function () { log('lock', 'audio ' + ev + ' a ' + a.currentTime.toFixed(1) + ' s'); });
-    });
-    a.addEventListener('ended', function () { finishLock('audio finito'); });
-    a.play().catch(function (e) { log('lock', 'audio bloccato: ' + e.name); lockMsg('Audio bloccato: ' + e.name); });
+    if (mode !== 'miconly') {
+      var a = new Audio(URL.createObjectURL(makeWav(LOCK_SECONDS, 8000, 5, 0.25)));
+      lock.audio = a;
+      ['play', 'pause', 'ended', 'stalled', 'waiting', 'error'].forEach(function (ev) {
+        a.addEventListener(ev, function () { log('lock', 'audio ' + ev + ' a ' + a.currentTime.toFixed(1) + ' s'); });
+      });
+      a.addEventListener('ended', function () { finishLock('audio finito'); });
+      a.play().catch(function (e) { log('lock', 'audio bloccato: ' + e.name); lockMsg('Audio bloccato: ' + e.name); });
+    }
 
     if ('mediaSession' in navigator) {
       try {
@@ -322,7 +324,7 @@
       } catch (e) {}
     }
 
-    if (mode === 'mic' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+    if (mode !== 'audio' && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
       navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
         if (!lock || lock.finished) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
         lock.stream = stream;
@@ -340,9 +342,10 @@
       if (!lock) return;
       lock.ticks.push(Date.now());
       var el = (Date.now() - lock.t0) / 1000;
-      $('#lockBar').style.width = Math.min(100, (lock.audio.currentTime / LOCK_SECONDS) * 100) + '%';
-      lockMsg('Audio ' + lock.audio.currentTime.toFixed(0) + ' s · orologio ' + el.toFixed(0) + ' s');
-      if (el >= LOCK_SECONDS + 6) finishLock('tempo scaduto');
+      var pos = lock.audio ? lock.audio.currentTime : el;
+      $('#lockBar').style.width = Math.min(100, (pos / LOCK_SECONDS) * 100) + '%';
+      lockMsg((lock.audio ? 'Audio ' + pos.toFixed(0) + ' s · ' : '') + 'orologio ' + el.toFixed(0) + ' s');
+      if (el >= (lock.audio ? LOCK_SECONDS + 6 : LOCK_SECONDS)) finishLock('tempo scaduto');
     }, 1000);
   }
   document.addEventListener('visibilitychange', function () {
@@ -378,11 +381,11 @@
     if (L.stream) L.stream.getTracks().forEach(function (t) { t.stop(); });
     var tg = maxGap(L.ticks);
     var html = '<div class="kv">' +
-      row('Audio andato avanti', played.toFixed(0) + ' s su ' + target.toFixed(0) + ' s', audioOk ? 'ok' : 'no') +
+      (L.audio ? row('Audio andato avanti', played.toFixed(0) + ' s su ' + target.toFixed(0) + ' s', audioOk ? 'ok' : 'no') : '') +
       row('Schermo nascosto', (L.hiddenTotal / 1000).toFixed(0) + ' s (' + L.hiddenCount + ' volte)') +
       row('Orologio, buco più lungo', tg.toFixed(1) + ' s', tg <= 3 ? 'ok' : 'no');
     var mg = 0, mc = 0;
-    if (L.mode === 'mic') {
+    if (L.mode !== 'audio') {
       mc = L.chunks.length; mg = maxGap(L.chunks);
       var micOk = mc >= Math.floor(target) - 6 && mg <= 4;
       html += row('Microfono, pezzi ricevuti', String(mc), micOk ? 'ok' : 'no') + row('Microfono, buco più lungo', mg.toFixed(1) + ' s', mg <= 4 ? 'ok' : 'no');
@@ -394,7 +397,7 @@
     $('#btnLock').hidden = false;
     $('#btnLockStop').hidden = true;
     lockMsg('Finito · ' + reason);
-    log('lock', 'RISULTATO (' + reason + ') modalità=' + L.mode + ' · audio ' + played.toFixed(0) + '/' + target.toFixed(0) + ' s · nascosto ' + (L.hiddenTotal / 1000).toFixed(0) + ' s · buco orologio ' + tg.toFixed(1) + ' s' + (L.mode === 'mic' ? ' · mic pezzi ' + mc + ', buco ' + mg.toFixed(1) + ' s' : ''));
+    log('lock', 'RISULTATO (' + reason + ') modalità=' + L.mode + ' · audio ' + (L.audio ? played.toFixed(0) + '/' + target.toFixed(0) + ' s' : 'assente')+ ' · nascosto ' + (L.hiddenTotal / 1000).toFixed(0) + ' s · buco orologio ' + tg.toFixed(1) + ' s' + (L.mode !== 'audio' ? ' · mic pezzi ' + mc + ', buco ' + mg.toFixed(1) + ' s' : ''));
     markDone(4);
     lock = null;
   }

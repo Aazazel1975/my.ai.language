@@ -1,5 +1,5 @@
 // Service worker minimo: tiene in cache i file della prova per aprirla anche senza rete.
-const VERSION = '0.1.0';
+const VERSION = '0.1.1';
 const CACHE = 'mal-prova-' + VERSION;
 const FILES = [
   './',
@@ -7,13 +7,13 @@ const FILES = [
   './style.css',
   './app.js',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './icons/apple-touch-icon.png'
+  './icon-192.png',
+  './icon-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(FILES.map((f) => c.add(f).catch(() => null)))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
